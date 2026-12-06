@@ -32,6 +32,17 @@
     "max_exposures_per_window": 2,
     "cooldown_seconds": 600
   },
+  "session_attribution": {
+    "rule_version": "2026.12-session-attribution-v1",
+    "reconnect_gap_seconds": 300,
+    "require_same_host": true,
+    "require_same_category": true,
+    "require_same_subcategory": false,
+    "allow_room_migration": true,
+    "max_session_duration_seconds": 0,
+    "quota_once_per_session": true,
+    "exposure_dedup": true
+  },
   "newcomer_quota": {
     "default_reserved_slots": 2,
     "newcomer_boost_bonus": 0.18,

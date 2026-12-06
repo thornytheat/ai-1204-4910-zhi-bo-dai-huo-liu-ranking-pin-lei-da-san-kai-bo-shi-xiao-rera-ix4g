@@ -14,12 +14,19 @@ from live_room_rerank.live_slate_ledger.contracts import SlatePipelineInput
 from live_room_rerank.live_slate_ledger.service import LiveSlateLedgerService
 from live_room_rerank.newcomer_slot_booster.contracts import NewcomerQuotaBucket
 from live_room_rerank.position_ips_debiaser.contracts import RawRoomExposure
+from live_room_rerank.session_attribution.contracts import StreamSegmentReport
 
 
 ROUTE_MANIFEST: list[dict[str, str]] = [
     {"method": "GET", "path": "/healthz", "summary": "Liveness probe and active policy version"},
     {"method": "GET", "path": "/routes", "summary": "List available HTTP endpoints"},
-    {"method": "POST", "path": "/api/v1/rerank", "summary": "Execute M1..M7 rerank pipeline and commit slate"},
+    {"method": "POST", "path": "/api/v1/rerank", "summary": "Execute M1..M7 rerank pipeline and commit slate (accepts session_report for reconnect attribution)"},
+    {"method": "POST", "path": "/api/v1/session/settle", "summary": "Reconnect-aware final-slate settlement: adjudicate session attribution then run M1..M7 with one unified caliber"},
+    {"method": "POST", "path": "/api/v1/reconnect/settle", "summary": "Alias of /api/v1/session/settle"},
+    {"method": "POST", "path": "/api/v1/session/attribute", "summary": "Adjudicate a reconnect segment report into same_session/new_session receipt with report dedup"},
+    {"method": "POST", "path": "/api/v1/session/reconnect", "summary": "Alias of /api/v1/session/attribute"},
+    {"method": "POST", "path": "/api/v1/reconnect/attribute", "summary": "Alias of /api/v1/session/attribute"},
+    {"method": "GET", "path": "/api/v1/sessions/<session_id>", "summary": "Inspect a logical session registry and its segments"},
     {"method": "POST", "path": "/api/v1/debias/diagnose", "summary": "Run M1 IPS position bias debiasing diagnostics"},
     {"method": "POST", "path": "/api/v1/rank/invariance", "summary": "Verify M2 single-vs-padded batch invariance"},
     {"method": "POST", "path": "/api/v1/quota/preview", "summary": "Preview M6 Largest Remainder quota apportionment"},
@@ -66,10 +73,30 @@ class LiveRerankHttpApp:
             if verb == "GET" and path == "/routes":
                 return HTTPStatus.OK, {"routes": ROUTE_MANIFEST}
 
-            if verb == "POST" and path == "/api/v1/rerank":
+            if verb == "POST" and path in (
+                "/api/v1/rerank",
+                "/api/v1/session/settle",
+                "/api/v1/reconnect/settle",
+            ):
                 pipeline_in = SlatePipelineInput.from_dict(body)
                 commit = self.ledger.execute_and_commit_slate(pipeline_in)
                 return HTTPStatus.OK, commit.to_dict()
+
+            if verb == "POST" and path in (
+                "/api/v1/session/attribute",
+                "/api/v1/session/reconnect",
+                "/api/v1/reconnect/attribute",
+            ):
+                report = StreamSegmentReport.from_dict(body)
+                receipt = self.ledger.session_service.adjudicate(report)
+                return HTTPStatus.OK, receipt.to_dict()
+
+            if verb == "GET" and path.startswith("/api/v1/sessions/"):
+                session_id = path[len("/api/v1/sessions/") :]
+                detail = self.ledger.session_service.get_session_detail(session_id)
+                if detail is None:
+                    return HTTPStatus.NOT_FOUND, {"error": f"Session not found: {session_id}"}
+                return HTTPStatus.OK, detail
 
             if verb == "POST" and path == "/api/v1/debias/diagnose":
                 exposures = [RawRoomExposure.from_dict(c) for c in body.get("candidates", [])]

@@ -1,0 +1,15 @@
+{
+  "report_id": "example-rep-reconnect-001",
+  "segment_id": "example-seg-reconnect-002",
+  "host_id": "host_lin_01",
+  "room_id": "rm_beauty_01",
+  "category": "beauty",
+  "subcategory": "skincare_serum",
+  "segment_start_ts": 1764835455,
+  "reported_ts": 1764835500,
+  "event_kind": "reconnect",
+  "is_reconnect": true,
+  "gap_seconds": 45,
+  "previous_segment_id": "example-seg-start-001",
+  "previous_session_id": "sess_host_lin_01_1764834720"
+}

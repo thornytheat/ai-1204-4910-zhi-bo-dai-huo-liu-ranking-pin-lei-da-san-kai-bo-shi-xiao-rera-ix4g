@@ -16,6 +16,9 @@ from live_room_rerank.live_slate_ledger.contracts import SlatePipelineInput
 from live_room_rerank.live_slate_ledger.service import LiveSlateLedgerService
 from live_room_rerank.newcomer_slot_booster.contracts import NewcomerQuotaBucket
 from live_room_rerank.position_ips_debiaser.contracts import RawRoomExposure
+from live_room_rerank.session_attribution.contracts import StreamSegmentReport
+from live_room_rerank.session_attribution.scenario import run_session_reconnect_scenario
+from live_room_rerank.session_attribution.service import SessionAttributionService
 from live_room_rerank.stream_freshness_decay.contracts import DealFeedbackEvent
 
 
@@ -220,6 +223,27 @@ def run_ledger_command(args: argparse.Namespace) -> dict[str, Any]:
     return res
 
 
+def run_session_command(args: argparse.Namespace) -> dict[str, Any]:
+    """Adjudicate one reconnect report or run the full session-boundary scenario."""
+    if args.action == "attribute":
+        input_path = Path(args.input) if args.input else _resolve_sample_dir() / "session_report_example.json"
+        payload = _load_json(input_path)
+        policy = load_rerank_policy()
+        db = LiveSlateDatabase(db_path=args.db_path)
+        try:
+            service = SessionAttributionService.from_policy(policy, db=db)
+            report = StreamSegmentReport.from_dict(payload)
+            receipt = service.adjudicate(report)
+            detail = service.get_session_detail(receipt.session_id)
+            return {"receipt": receipt.to_dict(), "session": detail}
+        finally:
+            db.close()
+
+    scenario_path = Path(args.input) if args.input else _resolve_sample_dir() / "session_reconnect_scenario.json"
+    scenario = _load_json(scenario_path)
+    return run_session_reconnect_scenario(scenario, db_path=args.db_path)
+
+
 def build_parser() -> argparse.ArgumentParser:
     default_db = os.environ.get("LIVE_RERANK_DB_PATH", ":memory:")
     parser = argparse.ArgumentParser(
@@ -253,6 +277,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_ledger.add_argument("--slate-id", default=None)
     p_ledger.add_argument("--limit", type=int, default=20)
     p_ledger.add_argument("--db-path", default=default_db)
+
+    p_session = sub.add_parser(
+        "session",
+        help="M8 session attribution: adjudicate reconnect reports or run the boundary scenario.",
+    )
+    p_session.add_argument(
+        "action",
+        nargs="?",
+        choices=("scenario", "attribute"),
+        default="scenario",
+        help="scenario: run the five-step reconnect boundary demo (default); attribute: adjudicate one report JSON.",
+    )
+    p_session.add_argument("--input", default=None, help="Path to scenario/report JSON file.")
+    p_session.add_argument("--db-path", default=":memory:")
     return parser
 
 
@@ -269,6 +307,8 @@ def main(argv: list[str] | None = None) -> int:
         output = run_quota_command(args)
     elif args.command == "ledger":
         output = run_ledger_command(args)
+    elif args.command == "session":
+        output = run_session_command(args)
     else:
         parser.error(f"Unknown command: {args.command}")
         return 2

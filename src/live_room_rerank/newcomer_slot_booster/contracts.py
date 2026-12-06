@@ -127,3 +127,16 @@ class QuotaDecrementReceipt:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> "QuotaDecrementReceipt":
+        return cls(
+            plan_id=str(raw["plan_id"]),
+            quota_version=int(raw["quota_version"]),
+            consumed_delta_by_bucket=dict(raw.get("consumed_delta_by_bucket", {})),
+            ledger_snapshot=dict(raw.get("ledger_snapshot", {})),
+            total_allocated=int(raw.get("total_allocated", 0)),
+            total_consumed=int(raw.get("total_consumed", 0)),
+            total_remaining=int(raw.get("total_remaining", 0)),
+            conservation_ok=bool(raw.get("conservation_ok", True)),
+        )

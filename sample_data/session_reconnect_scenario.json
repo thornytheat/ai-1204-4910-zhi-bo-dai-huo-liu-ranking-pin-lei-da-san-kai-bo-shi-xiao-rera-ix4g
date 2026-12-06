@@ -1,0 +1,172 @@
+{
+  "scenario_id": "session-reconnect-boundary-v1",
+  "title": "断流重连场次归属：同场续场 / 重复上报幂等 / 换品类开新场",
+  "viewer_id": "viewer_session_demo",
+  "host_id": "host_scn_recon",
+  "plan_id": "plan-session-recon",
+  "total_reserved_slots": 2,
+  "slate_size": 4,
+  "policy_overrides": {
+    "host_window": {
+      "window_seconds": 3600,
+      "max_exposures_per_window": 10,
+      "cooldown_seconds": 0
+    }
+  },
+  "quota_buckets": [
+    {"bucket_key": "tier_seed", "weight": 1.0, "min_slots": 0, "max_slots": 2}
+  ],
+  "steps": [
+    {
+      "step_id": "seg1_first",
+      "request_id": "scn-req-1",
+      "request_ts": 1764900000,
+      "report": {
+        "report_id": "scn-rep-1",
+        "segment_id": "scn-seg-1",
+        "host_id": "host_scn_recon",
+        "room_id": "rm_scn_beauty_a",
+        "category": "beauty",
+        "subcategory": "skincare_serum",
+        "segment_start_ts": 1764899580,
+        "reported_ts": 1764900000,
+        "event_kind": "segment_start"
+      },
+      "candidates": [
+        {"room_id": "rm_scn_beauty_a", "host_id": "host_scn_recon", "category": "beauty", "subcategory": "skincare_serum", "channel": "homepage_card", "exposure_position": 1, "observed_propensity": 0.92, "raw_click_logit": 2.1, "watch_seconds": 220.0, "expected_gmv": 5200.0, "interaction_rate": 0.3, "is_newcomer": true, "newcomer_tier": "tier_seed", "stream_start_ts": 1764899580, "relevance_label": 2},
+        {"room_id": "rm_scn_apparel_1", "host_id": "host_scn_apparel", "category": "apparel", "subcategory": "dress", "channel": "live_tab", "exposure_position": 2, "observed_propensity": 0.88, "raw_click_logit": 0.6, "watch_seconds": 180.0, "expected_gmv": 3100.0, "interaction_rate": 0.22, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764896400, "relevance_label": 1},
+        {"room_id": "rm_scn_snacks_1", "host_id": "host_scn_snacks", "category": "snacks", "subcategory": "roasted_nuts", "channel": "homepage_card", "exposure_position": 3, "observed_propensity": 0.85, "raw_click_logit": 0.1, "watch_seconds": 150.0, "expected_gmv": 2200.0, "interaction_rate": 0.18, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764892800, "relevance_label": 1},
+        {"room_id": "rm_scn_home_1", "host_id": "host_scn_home", "category": "home_living", "subcategory": "kitchenware", "channel": "live_tab", "exposure_position": 4, "observed_propensity": 0.8, "raw_click_logit": -0.4, "watch_seconds": 120.0, "expected_gmv": 1800.0, "interaction_rate": 0.15, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764889200, "relevance_label": 0}
+      ],
+      "feedback_events": [
+        {"event_id": "scn-d1", "room_id": "rm_scn_beauty_a", "event_ts": 1764899760, "order_gmv": 800.0, "event_type": "order"},
+        {"event_id": "scn-d2", "room_id": "rm_scn_beauty_a", "event_ts": 1764899940, "order_gmv": 650.0, "event_type": "order"}
+      ]
+    },
+    {
+      "step_id": "seg2_reconnect_same_session",
+      "request_id": "scn-req-2",
+      "request_ts": 1764900600,
+      "report": {
+        "report_id": "scn-rep-2",
+        "segment_id": "scn-seg-2",
+        "host_id": "host_scn_recon",
+        "room_id": "rm_scn_beauty_b",
+        "category": "beauty",
+        "subcategory": "skincare_serum",
+        "segment_start_ts": 1764900570,
+        "reported_ts": 1764900600,
+        "event_kind": "reconnect",
+        "is_reconnect": true,
+        "gap_seconds": 45,
+        "previous_segment_id": "scn-seg-1"
+      },
+      "candidates": [
+        {"room_id": "rm_scn_beauty_b", "host_id": "host_scn_recon", "category": "beauty", "subcategory": "skincare_serum", "channel": "homepage_card", "exposure_position": 1, "observed_propensity": 0.92, "raw_click_logit": 2.1, "watch_seconds": 220.0, "expected_gmv": 5200.0, "interaction_rate": 0.3, "is_newcomer": true, "newcomer_tier": "tier_seed", "stream_start_ts": 1764900570, "relevance_label": 2},
+        {"room_id": "rm_scn_apparel_1", "host_id": "host_scn_apparel", "category": "apparel", "subcategory": "dress", "channel": "live_tab", "exposure_position": 2, "observed_propensity": 0.88, "raw_click_logit": 0.6, "watch_seconds": 180.0, "expected_gmv": 3100.0, "interaction_rate": 0.22, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764896400, "relevance_label": 1},
+        {"room_id": "rm_scn_snacks_1", "host_id": "host_scn_snacks", "category": "snacks", "subcategory": "roasted_nuts", "channel": "homepage_card", "exposure_position": 3, "observed_propensity": 0.85, "raw_click_logit": 0.1, "watch_seconds": 150.0, "expected_gmv": 2200.0, "interaction_rate": 0.18, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764892800, "relevance_label": 1},
+        {"room_id": "rm_scn_home_1", "host_id": "host_scn_home", "category": "home_living", "subcategory": "kitchenware", "channel": "live_tab", "exposure_position": 4, "observed_propensity": 0.8, "raw_click_logit": -0.4, "watch_seconds": 120.0, "expected_gmv": 1800.0, "interaction_rate": 0.15, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764889200, "relevance_label": 0}
+      ],
+      "feedback_events": [
+        {"event_id": "scn-d1", "room_id": "rm_scn_beauty_a", "event_ts": 1764899760, "order_gmv": 800.0, "event_type": "order"},
+        {"event_id": "scn-d2", "room_id": "rm_scn_beauty_a", "event_ts": 1764899940, "order_gmv": 650.0, "event_type": "order"},
+        {"event_id": "scn-d3", "room_id": "rm_scn_beauty_a", "event_ts": 1764900400, "order_gmv": 900.0, "event_type": "order"},
+        {"event_id": "scn-d4", "room_id": "rm_scn_beauty_a", "event_ts": 1764900500, "order_gmv": 400.0, "event_type": "order"}
+      ]
+    },
+    {
+      "step_id": "seg3_full_screen_retry",
+      "request_id": "scn-req-2",
+      "request_ts": 1764900600,
+      "report": {
+        "report_id": "scn-rep-2",
+        "segment_id": "scn-seg-2",
+        "host_id": "host_scn_recon",
+        "room_id": "rm_scn_beauty_b",
+        "category": "beauty",
+        "subcategory": "skincare_serum",
+        "segment_start_ts": 1764900570,
+        "reported_ts": 1764900600,
+        "event_kind": "reconnect",
+        "is_reconnect": true,
+        "gap_seconds": 45,
+        "previous_segment_id": "scn-seg-1"
+      },
+      "candidates": [
+        {"room_id": "rm_scn_beauty_b", "host_id": "host_scn_recon", "category": "beauty", "subcategory": "skincare_serum", "channel": "homepage_card", "exposure_position": 1, "observed_propensity": 0.92, "raw_click_logit": 2.1, "watch_seconds": 220.0, "expected_gmv": 5200.0, "interaction_rate": 0.3, "is_newcomer": true, "newcomer_tier": "tier_seed", "stream_start_ts": 1764900570, "relevance_label": 2},
+        {"room_id": "rm_scn_apparel_1", "host_id": "host_scn_apparel", "category": "apparel", "subcategory": "dress", "channel": "live_tab", "exposure_position": 2, "observed_propensity": 0.88, "raw_click_logit": 0.6, "watch_seconds": 180.0, "expected_gmv": 3100.0, "interaction_rate": 0.22, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764896400, "relevance_label": 1},
+        {"room_id": "rm_scn_snacks_1", "host_id": "host_scn_snacks", "category": "snacks", "subcategory": "roasted_nuts", "channel": "homepage_card", "exposure_position": 3, "observed_propensity": 0.85, "raw_click_logit": 0.1, "watch_seconds": 150.0, "expected_gmv": 2200.0, "interaction_rate": 0.18, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764892800, "relevance_label": 1},
+        {"room_id": "rm_scn_home_1", "host_id": "host_scn_home", "category": "home_living", "subcategory": "kitchenware", "channel": "live_tab", "exposure_position": 4, "observed_propensity": 0.8, "raw_click_logit": -0.4, "watch_seconds": 120.0, "expected_gmv": 1800.0, "interaction_rate": 0.15, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764889200, "relevance_label": 0}
+      ],
+      "feedback_events": [
+        {"event_id": "scn-d1", "room_id": "rm_scn_beauty_a", "event_ts": 1764899760, "order_gmv": 800.0, "event_type": "order"},
+        {"event_id": "scn-d2", "room_id": "rm_scn_beauty_a", "event_ts": 1764899940, "order_gmv": 650.0, "event_type": "order"},
+        {"event_id": "scn-d3", "room_id": "rm_scn_beauty_a", "event_ts": 1764900400, "order_gmv": 900.0, "event_type": "order"},
+        {"event_id": "scn-d4", "room_id": "rm_scn_beauty_a", "event_ts": 1764900500, "order_gmv": 400.0, "event_type": "order"}
+      ]
+    },
+    {
+      "step_id": "seg4_duplicate_report",
+      "request_id": "scn-req-4-dup",
+      "request_ts": 1764900605,
+      "report": {
+        "report_id": "scn-rep-2",
+        "segment_id": "scn-seg-2",
+        "host_id": "host_scn_recon",
+        "room_id": "rm_scn_beauty_b",
+        "category": "beauty",
+        "subcategory": "skincare_serum",
+        "segment_start_ts": 1764900570,
+        "reported_ts": 1764900600,
+        "event_kind": "reconnect",
+        "is_reconnect": true,
+        "gap_seconds": 45,
+        "previous_segment_id": "scn-seg-1"
+      },
+      "candidates": [
+        {"room_id": "rm_scn_beauty_b", "host_id": "host_scn_recon", "category": "beauty", "subcategory": "skincare_serum", "channel": "homepage_card", "exposure_position": 1, "observed_propensity": 0.92, "raw_click_logit": 2.1, "watch_seconds": 220.0, "expected_gmv": 5200.0, "interaction_rate": 0.3, "is_newcomer": true, "newcomer_tier": "tier_seed", "stream_start_ts": 1764900570, "relevance_label": 2},
+        {"room_id": "rm_scn_apparel_1", "host_id": "host_scn_apparel", "category": "apparel", "subcategory": "dress", "channel": "live_tab", "exposure_position": 2, "observed_propensity": 0.88, "raw_click_logit": 0.6, "watch_seconds": 180.0, "expected_gmv": 3100.0, "interaction_rate": 0.22, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764896400, "relevance_label": 1},
+        {"room_id": "rm_scn_snacks_1", "host_id": "host_scn_snacks", "category": "snacks", "subcategory": "roasted_nuts", "channel": "homepage_card", "exposure_position": 3, "observed_propensity": 0.85, "raw_click_logit": 0.1, "watch_seconds": 150.0, "expected_gmv": 2200.0, "interaction_rate": 0.18, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764892800, "relevance_label": 1},
+        {"room_id": "rm_scn_home_1", "host_id": "host_scn_home", "category": "home_living", "subcategory": "kitchenware", "channel": "live_tab", "exposure_position": 4, "observed_propensity": 0.8, "raw_click_logit": -0.4, "watch_seconds": 120.0, "expected_gmv": 1800.0, "interaction_rate": 0.15, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764889200, "relevance_label": 0}
+      ],
+      "feedback_events": [
+        {"event_id": "scn-d1", "room_id": "rm_scn_beauty_a", "event_ts": 1764899760, "order_gmv": 800.0, "event_type": "order"},
+        {"event_id": "scn-d2", "room_id": "rm_scn_beauty_a", "event_ts": 1764899940, "order_gmv": 650.0, "event_type": "order"},
+        {"event_id": "scn-d3", "room_id": "rm_scn_beauty_a", "event_ts": 1764900400, "order_gmv": 900.0, "event_type": "order"},
+        {"event_id": "scn-d4", "room_id": "rm_scn_beauty_a", "event_ts": 1764900500, "order_gmv": 400.0, "event_type": "order"}
+      ]
+    },
+    {
+      "step_id": "seg5_category_switch_new_session",
+      "request_id": "scn-req-5",
+      "request_ts": 1764901800,
+      "report": {
+        "report_id": "scn-rep-5",
+        "segment_id": "scn-seg-5",
+        "host_id": "host_scn_recon",
+        "room_id": "rm_scn_snacks_c",
+        "category": "snacks",
+        "subcategory": "roasted_nuts",
+        "segment_start_ts": 1764901780,
+        "reported_ts": 1764901800,
+        "event_kind": "reconnect",
+        "is_reconnect": true,
+        "gap_seconds": 30,
+        "previous_segment_id": "scn-seg-2"
+      },
+      "candidates": [
+        {"room_id": "rm_scn_snacks_c", "host_id": "host_scn_recon", "category": "snacks", "subcategory": "roasted_nuts", "channel": "homepage_card", "exposure_position": 1, "observed_propensity": 0.92, "raw_click_logit": 2.2, "watch_seconds": 230.0, "expected_gmv": 5600.0, "interaction_rate": 0.31, "is_newcomer": true, "newcomer_tier": "tier_seed", "stream_start_ts": 1764901780, "relevance_label": 2},
+        {"room_id": "rm_scn_apparel_1", "host_id": "host_scn_apparel", "category": "apparel", "subcategory": "dress", "channel": "live_tab", "exposure_position": 2, "observed_propensity": 0.88, "raw_click_logit": 0.6, "watch_seconds": 180.0, "expected_gmv": 3100.0, "interaction_rate": 0.22, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764896400, "relevance_label": 1},
+        {"room_id": "rm_scn_snacks_1", "host_id": "host_scn_snacks", "category": "snacks", "subcategory": "roasted_nuts", "channel": "homepage_card", "exposure_position": 3, "observed_propensity": 0.85, "raw_click_logit": 0.1, "watch_seconds": 150.0, "expected_gmv": 2200.0, "interaction_rate": 0.18, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764892800, "relevance_label": 1},
+        {"room_id": "rm_scn_home_1", "host_id": "host_scn_home", "category": "home_living", "subcategory": "kitchenware", "channel": "live_tab", "exposure_position": 4, "observed_propensity": 0.8, "raw_click_logit": -0.4, "watch_seconds": 120.0, "expected_gmv": 1800.0, "interaction_rate": 0.15, "is_newcomer": false, "newcomer_tier": "standard", "stream_start_ts": 1764889200, "relevance_label": 0}
+      ],
+      "feedback_events": [
+        {"event_id": "scn-d1", "room_id": "rm_scn_beauty_a", "event_ts": 1764899760, "order_gmv": 800.0, "event_type": "order"},
+        {"event_id": "scn-d2", "room_id": "rm_scn_beauty_a", "event_ts": 1764899940, "order_gmv": 650.0, "event_type": "order"},
+        {"event_id": "scn-d3", "room_id": "rm_scn_beauty_a", "event_ts": 1764900400, "order_gmv": 900.0, "event_type": "order"},
+        {"event_id": "scn-d4", "room_id": "rm_scn_beauty_a", "event_ts": 1764900500, "order_gmv": 400.0, "event_type": "order"},
+        {"event_id": "scn-d5", "room_id": "rm_scn_snacks_c", "event_ts": 1764901790, "order_gmv": 300.0, "event_type": "order"}
+      ]
+    }
+  ]
+}

@@ -15,6 +15,7 @@ from live_room_rerank.gmv_watch_ranker.service import GmvWatchRankerService
 from live_room_rerank.host_window_limiter.service import HostWindowLimiterService
 from live_room_rerank.newcomer_slot_booster.service import NewcomerSlotBoosterService
 from live_room_rerank.position_ips_debiaser.service import PositionIpsDebiasService
+from live_room_rerank.session_attribution.service import SessionAttributionService
 from live_room_rerank.stream_freshness_decay.service import StreamFreshnessDecayService
 
 from .audit_reconciler import (
@@ -44,6 +45,7 @@ class LiveSlateLedgerService:
         self.limiter_service = HostWindowLimiterService.from_policy(self.policy, db=self.db)
         self.booster_service = NewcomerSlotBoosterService.from_policy(self.policy, db=self.db)
         self.reranker_service = CategoryDppRerankerService.from_policy(self.policy)
+        self.session_service = SessionAttributionService.from_policy(self.policy, db=self.db)
 
     @classmethod
     def from_db_path(
@@ -66,6 +68,7 @@ class LiveSlateLedgerService:
             limiter_service=self.limiter_service,
             booster_service=self.booster_service,
             reranker_service=self.reranker_service,
+            session_service=self.session_service,
         )
 
     def get_commit_record(self, slate_id: str) -> dict[str, Any] | None:

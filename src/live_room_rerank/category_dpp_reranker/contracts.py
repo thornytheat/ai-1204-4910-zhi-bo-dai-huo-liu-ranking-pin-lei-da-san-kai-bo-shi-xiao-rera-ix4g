@@ -50,6 +50,10 @@ class SlateSlotEntry:
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> "SlateSlotEntry":
+        return cls(**{k: raw[k] for k in cls.__dataclass_fields__ if k in raw})
+
 
 @dataclass(frozen=True)
 class SlateQualityMetrics:
@@ -71,6 +75,10 @@ class SlateQualityMetrics:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> "SlateQualityMetrics":
+        return cls(**{k: raw[k] for k in cls.__dataclass_fields__ if k in raw})
 
 
 @dataclass(frozen=True)
@@ -95,3 +103,15 @@ class RerankedLiveSlate:
             "dropped_room_ids": list(self.dropped_room_ids),
             "constraint_satisfied": self.constraint_satisfied,
         }
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> "RerankedLiveSlate":
+        return cls(
+            entries=tuple(SlateSlotEntry.from_dict(e) for e in raw.get("entries", [])),
+            metrics=SlateQualityMetrics.from_dict(raw["metrics"]),
+            category_counts=dict(raw.get("category_counts", {})),
+            newcomer_slots_filled=int(raw.get("newcomer_slots_filled", 0)),
+            newcomer_usage_by_bucket=dict(raw.get("newcomer_usage_by_bucket", {})),
+            dropped_room_ids=tuple(raw.get("dropped_room_ids", ())),
+            constraint_satisfied=bool(raw.get("constraint_satisfied", True)),
+        )
